@@ -55,5 +55,5 @@ collections:
   ibm_eda_zos:
     git:  git@github.com:ansible-collections/ibm_eda_zos.git
     stable:
-    latest: staging_v1.1
+    latest: main
     origin: main
