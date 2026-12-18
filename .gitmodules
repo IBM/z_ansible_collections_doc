@@ -1,4 +1,7 @@
 [submodule "site/gh-pages"]   
 	path = site/gh-pages
-	url = git@github.com:IBM/z_ansible_collections_doc.git
+	url = https://github.com/IBM/z_ansible_collections_doc.git
 	branch = gh-pages
+[submodule "source/ibm_z_solutions"]
+	path = source/ibm_z_solutions
+	url = https://github.ibm.com/zos-ansible/ibm_z_solutions.git
