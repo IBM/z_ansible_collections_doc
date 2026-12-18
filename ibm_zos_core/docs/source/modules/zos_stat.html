@@ -98,6 +98,7 @@
 <li class="toctree-l4"><a class="reference internal" href="zos_unarchive.html">zos_unarchive – Unarchive files and data sets in z/OS.</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_user.html">zos_user – Manage z/OS user and group profiles in RACF</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_user_info.html">zos_user_info – Retrieve user and group profile information from RACF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zos_volume_free.html">zos_volume_free – Query space and status information for z/OS DASD volumes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_volume_init.html">zos_volume_init – Initialize volumes or minidisks.</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_zfs_resize.html">zos_zfs_resize – Resize a zfs data set.</a></li>
 </ul>
@@ -942,6 +943,79 @@
 <div class="line"><strong>sample</strong>: 50</div>
 </div>
 </dd>
+<dt>statistics</dt><dd><p>Runtime statistics for the DATA component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: dict</div>
+</div>
+<dl>
+<dt>total_records</dt><dd><p>Total number of records in the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 50</div>
+</div>
+</dd>
+<dt>deleted_records</dt><dd><p>Number of records deleted from the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>inserted_records</dt><dd><p>For KSDS, number of records inserted before the last record.</p>
+<p>For RRDS, number of records inserted into available slots.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>updated_records</dt><dd><p>Number of records retrieved for update and rewritten.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>retrieved_records</dt><dd><p>Number of records retrieved from the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>control_interval_splits</dt><dd><p>Number of control interval splits.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>control_area_splits</dt><dd><p>Number of control area splits.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>free_space_percentage_ci</dt><dd><p>Percentage of free space kept in each control interval.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 10</div>
+</div>
+</dd>
+<dt>free_space_percentage_ca</dt><dd><p>Percentage of free space kept in each control area.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 20</div>
+</div>
+</dd>
+<dt>free_space</dt><dd><p>Actual bytes of free space allocated to the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 37376</div>
+</div>
+</dd>
+</dl>
+</dd>
 <dt>spanned</dt><dd><p>Whether the data set allows records to be spanned across control intervals.</p>
 <div class="line-block">
 <div class="line"><strong>returned</strong>: success</div>
@@ -962,9 +1036,61 @@
 <div class="line"><strong>sample</strong>: 3390</div>
 </div>
 </dd>
+<dt>control_interval_size</dt><dd><p>Size of a control interval in bytes.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 4096</div>
+</div>
+</dd>
+<dt>share_option_region</dt><dd><p>Cross-region share option (1-4).</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 1</div>
+</div>
+</dd>
+<dt>share_option_system</dt><dd><p>Cross-system share option (3 or 4).</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 3</div>
+</div>
+</dd>
+<dt>erase</dt><dd><p>Whether the ERASE attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>reuse</dt><dd><p>Whether the REUSE attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>recovery</dt><dd><p>Whether the RECOVERY attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>speed</dt><dd><p>Whether the SPEED attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+<div class="line"><strong>sample</strong>:</div>
+</div>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="kc">true</span>
+</pre></div>
+</div>
+</div></blockquote>
+</dd>
 </dl>
 </dd>
 <dt>index</dt><dd><p>Dictionary containing attributes for the INDEX component of a VSAM.</p>
+<p>Only populated for KSDS clusters. Null for ESDS, RRDS and LDS.</p>
 <p>For the rest of the attributes of this data set, query it directly with this module.</p>
 <div class="line-block">
 <div class="line"><strong>returned</strong>: success</div>
@@ -1010,6 +1136,80 @@
 <div class="line"><strong>type</strong>: int</div>
 </div>
 </dd>
+<dt>statistics</dt><dd><p>Runtime statistics for the INDEX component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: dict</div>
+</div>
+<dl>
+<dt>total_records</dt><dd><p>Total number of records in the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>deleted_records</dt><dd><p>Number of records deleted from the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>inserted_records</dt><dd><p>Number of records inserted into the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>updated_records</dt><dd><p>Number of records retrieved for update and rewritten.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>retrieved_records</dt><dd><p>Number of records retrieved from the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>control_interval_splits</dt><dd><p>Number of control interval splits.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>control_area_splits</dt><dd><p>Number of control area splits.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>free_space_percentage_ci</dt><dd><p>Percentage of free space kept in each control interval.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>free_space_percentage_ca</dt><dd><p>Percentage of free space kept in each control area.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+<dt>free_space</dt><dd><p>Actual bytes of free space allocated to the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+</div>
+</dd>
+</dl>
+</dd>
+<dt>spanned</dt><dd><p>Whether the index component allows records to be spanned across control intervals.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
 <dt>volser</dt><dd><p>Name of the volume containing the INDEX component.</p>
 <div class="line-block">
 <div class="line"><strong>returned</strong>: success</div>
@@ -1023,6 +1223,57 @@
 <div class="line"><strong>type</strong>: str</div>
 <div class="line"><strong>sample</strong>: 3390</div>
 </div>
+</dd>
+<dt>control_interval_size</dt><dd><p>Size of a control interval in bytes.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 512</div>
+</div>
+</dd>
+<dt>share_option_region</dt><dd><p>Cross-region share option (1-4).</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 1</div>
+</div>
+</dd>
+<dt>share_option_system</dt><dd><p>Cross-system share option (3 or 4).</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: int</div>
+<div class="line"><strong>sample</strong>: 3</div>
+</div>
+</dd>
+<dt>erase</dt><dd><p>Whether the ERASE attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>reuse</dt><dd><p>Whether the REUSE attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>recovery</dt><dd><p>Whether the RECOVERY attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+</div>
+</dd>
+<dt>speed</dt><dd><p>Whether the SPEED attribute is set on the component.</p>
+<div class="line-block">
+<div class="line"><strong>returned</strong>: success</div>
+<div class="line"><strong>type</strong>: bool</div>
+<div class="line"><strong>sample</strong>:</div>
+</div>
+<blockquote>
+<div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="kc">true</span>
+</pre></div>
+</div>
+</div></blockquote>
 </dd>
 </dl>
 </dd>

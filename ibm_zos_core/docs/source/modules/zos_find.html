@@ -98,6 +98,7 @@
 <li class="toctree-l4"><a class="reference internal" href="zos_unarchive.html">zos_unarchive – Unarchive files and data sets in z/OS.</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_user.html">zos_user – Manage z/OS user and group profiles in RACF</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_user_info.html">zos_user_info – Retrieve user and group profile information from RACF</a></li>
+<li class="toctree-l4"><a class="reference internal" href="zos_volume_free.html">zos_volume_free – Query space and status information for z/OS DASD volumes</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_volume_init.html">zos_volume_init – Initialize volumes or minidisks.</a></li>
 <li class="toctree-l4"><a class="reference internal" href="zos_zfs_resize.html">zos_zfs_resize – Resize a zfs data set.</a></li>
 </ul>
@@ -186,7 +187,7 @@
 <dt>age</dt><dd><p>Select data sets whose age is equal to or greater than the specified time.</p>
 <p>Use a negative age to find data sets equal to or less than the specified time.</p>
 <p>You can choose days, weeks, months or years by specifying the first letter of any of those words (e.g., “1w”). The default is days.</p>
-<p>Age is determined by using the ‘referenced date’ of the data set.</p>
+<p>Age is determined by the date selected with <code class="docutils literal notranslate"><span class="pre">age_stamp</span></code> (default <code class="docutils literal notranslate"><span class="pre">creation_date</span></code>).</p>
 <div class="line-block">
 <div class="line"><strong>required</strong>: False</div>
 <div class="line"><strong>type</strong>: str</div>
@@ -212,6 +213,7 @@
 <p>The pattern can be a regular expression.</p>
 <p>If the pattern is a regular expression, it must match the full data set name.</p>
 <p>To exclude members, the regular expression or pattern must be enclosed in parentheses. This expression can be used alongside a pattern to exclude data set names.</p>
+<p>When using <code class="docutils literal notranslate"><span class="pre">resource_type=alias</span></code>, non-parenthesised patterns match against the ALIAS data set name itself and remove the entire alias entry from the results. Parenthesised patterns match against the PDS/PDSE member names of the data set the alias points to; matching members are removed from the returned <code class="docutils literal notranslate"><span class="pre">members</span></code> list. The actual alias entries on the z/OS system are not deleted; only the result set is filtered.</p>
 <div class="line-block">
 <div class="line"><strong>required</strong>: False</div>
 <div class="line"><strong>type</strong>: list</div>
@@ -241,13 +243,15 @@
 <p><code class="docutils literal notranslate"><span class="pre">nonvsam</span></code> refers to one of SEQ, LIBRARY (PDSE), PDS, LARGE, BASIC, EXTREQ, or EXTPREF.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cluster</span></code> refers to a VSAM cluster. The <code class="docutils literal notranslate"><span class="pre">data</span></code> and <code class="docutils literal notranslate"><span class="pre">index</span></code> are the data and index components of a VSAM cluster.</p>
 <p><code class="docutils literal notranslate"><span class="pre">gdg</span></code> refers to Generation Data Groups. The module searches based on the GDG base name.</p>
-<p><code class="docutils literal notranslate"><span class="pre">migrated</span></code> refers to listing migrated datasets. Only <code class="docutils literal notranslate"><span class="pre">excludes</span></code> and <code class="docutils literal notranslate"><span class="pre">migrated_type</span></code> options can be used along with this option. The module only searches based on dataset patterns.</p>
+<p><code class="docutils literal notranslate"><span class="pre">migrated</span></code> refers to listing migrated data sets. Only <code class="docutils literal notranslate"><span class="pre">excludes</span></code> and <code class="docutils literal notranslate"><span class="pre">migrated_type</span></code> options can be used along with this option. The module searches based on data set patterns only.</p>
+<p><code class="docutils literal notranslate"><span class="pre">alias</span></code> refers to MVS catalog alias entries. The module returns the alias name and the real data set name it points to (returned as <code class="docutils literal notranslate"><span class="pre">alias_of</span></code> in each result).</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">patterns</span></code>, <code class="docutils literal notranslate"><span class="pre">excludes</span></code>, <code class="docutils literal notranslate"><span class="pre">volume</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, <code class="docutils literal notranslate"><span class="pre">age_stamp</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, and <code class="docutils literal notranslate"><span class="pre">contains</span></code> options are applicable when using <code class="docutils literal notranslate"><span class="pre">alias</span></code> resource type. The <code class="docutils literal notranslate"><span class="pre">volume</span></code>, <code class="docutils literal notranslate"><span class="pre">age</span></code>, <code class="docutils literal notranslate"><span class="pre">age_stamp</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, and <code class="docutils literal notranslate"><span class="pre">contains</span></code> filters are applied against the target data set (<code class="docutils literal notranslate"><span class="pre">alias_of</span></code>), not the alias entry itself.</p>
 <div class="line-block">
 <div class="line"><strong>required</strong>: False</div>
 <div class="line"><strong>type</strong>: list</div>
 <div class="line"><strong>elements</strong>: str</div>
 <div class="line"><strong>default</strong>: nonvsam</div>
-<div class="line"><strong>choices</strong>: nonvsam, cluster, data, index, gdg, migrated</div>
+<div class="line"><strong>choices</strong>: nonvsam, cluster, data, index, gdg, migrated, alias</div>
 </div>
 </dd>
 <dt>migrated_type</dt><dd><p>A migrated data set related attribute, only valid when <code class="docutils literal notranslate"><span class="pre">resource_type=migrated</span></code>.</p>
@@ -402,6 +406,65 @@
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;migrated&#39;</span>
 <span class="w">    </span><span class="nt">migrated_type</span><span class="p">:</span>
 <span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;nonvsam&#39;</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find all data set aliases starting with &#39;USER&#39;</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find aliases matching a pattern but excluding specific entries</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MYHLQ.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">excludes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&#39;.*TEMP.*&#39;</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find all PDS/PDSE aliases excluding members whose name starts with &#39;TMP&#39;</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ANSIBLE.ALIAS.TEST.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">excludes</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;(^TMP.*)&#39;</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find aliases whose target dataset resides on specific volumes</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VOL001</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">VOL002</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find aliases whose target dataset was created within the last 30 days</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">-30d</span>
+<span class="w">    </span><span class="nt">age_stamp</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">creation_date</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find aliases whose target dataset is larger than 1MB</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1m</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Find aliases whose target dataset contains the string &#39;hello&#39;</span>
+<span class="w">  </span><span class="nt">zos_find</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">patterns</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">USER.*</span>
+<span class="w">    </span><span class="nt">resource_type</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">alias</span>
+<span class="w">    </span><span class="nt">contains</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;hello&#39;</span>
 </pre></div>
 </div>
 </section>
@@ -414,7 +477,10 @@
 <p>If a data set pattern is specified as <code class="docutils literal notranslate"><span class="pre">USER.*</span></code>, the matching data sets will have two name segments such as <code class="docutils literal notranslate"><span class="pre">USER.ABC</span></code>, <code class="docutils literal notranslate"><span class="pre">USER.XYZ</span></code> etc. If a wildcard is specified as <code class="docutils literal notranslate"><span class="pre">USER.*.ABC</span></code>, the matching data sets will have three name segments such as <code class="docutils literal notranslate"><span class="pre">USER.XYZ.ABC</span></code>, <code class="docutils literal notranslate"><span class="pre">USER.TEST.ABC</span></code> etc.</p>
 <p>The time taken to execute the module is proportional to the number of data sets present on the system and how large the data sets are.</p>
 <p>When searching for content within data sets, only non-binary content is considered.</p>
-<p>As a migrated data set’s information can’t be retrieved without recalling it first, other options besides <code class="docutils literal notranslate"><span class="pre">excludes</span></code> and <code class="docutils literal notranslate"><span class="pre">migrated_type</span></code> are not supported.</p>
+<p>Because information about a migrated data set cannot be retrieved without recalling it first, options other than <code class="docutils literal notranslate"><span class="pre">excludes</span></code> and <code class="docutils literal notranslate"><span class="pre">migrated_type</span></code> are not supported.</p>
+<p>When using <code class="docutils literal notranslate"><span class="pre">resource_type=alias</span></code>, the <code class="docutils literal notranslate"><span class="pre">contains</span></code> option searches the content of the target data set (<code class="docutils literal notranslate"><span class="pre">alias_of</span></code>). Only alias entries whose target data set contains the specified string are returned. The <code class="docutils literal notranslate"><span class="pre">age</span></code>, <code class="docutils literal notranslate"><span class="pre">age_stamp</span></code>, <code class="docutils literal notranslate"><span class="pre">size</span></code>, and <code class="docutils literal notranslate"><span class="pre">volume</span></code> options are also supported and are applied against the target data set.</p>
+<p>Parenthesised exclude patterns (e.g. <code class="docutils literal notranslate"><span class="pre">(^MEM1$</span></code>)) match against PDS/PDSE member names. Members whose name matches the pattern are removed from the <code class="docutils literal notranslate"><span class="pre">members</span></code> list of the matched data set or alias entry. The data set or alias entry itself is kept, even if all its members are removed.</p>
+<p>PDS/PDSE entries always include a <code class="docutils literal notranslate"><span class="pre">members</span></code> list, which is empty when the data set contains no members or when all members are excluded. For <code class="docutils literal notranslate"><span class="pre">alias</span></code> entries, <code class="docutils literal notranslate"><span class="pre">members</span></code> is a list of dictionaries where each dictionary contains the member name and its directory aliases. For <code class="docutils literal notranslate"><span class="pre">nonvsam</span></code> entries, <code class="docutils literal notranslate"><span class="pre">members</span></code> is a list of member name strings.</p>
 </div>
 </section>
 <section id="see-also">
@@ -430,6 +496,8 @@
 <h2><a class="toc-backref" href="#id7" role="doc-backlink">Return Values</a><a class="headerlink" href="#return-values" title="Link to this heading"></a></h2>
 <dl>
 <dt>data_sets</dt><dd><p>All matches found with the specified criteria.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">alias</span></code> resource types, each entry includes an <code class="docutils literal notranslate"><span class="pre">alias_of</span></code> field containing the real data set name the alias points to.</p>
+<p>PDS/PDSE entries always include a <code class="docutils literal notranslate"><span class="pre">members</span></code> list, which is empty when the data set has no members. For <code class="docutils literal notranslate"><span class="pre">alias</span></code> entries pointing to a PDS/PDSE, each item is a dictionary containing a <code class="docutils literal notranslate"><span class="pre">name</span></code> key (the member name) and an <code class="docutils literal notranslate"><span class="pre">aliases</span></code> key (a list of alias names for that member). For <code class="docutils literal notranslate"><span class="pre">alias</span></code> entries, <code class="docutils literal notranslate"><span class="pre">members</span></code> is a list of dictionaries, whereas for <code class="docutils literal notranslate"><span class="pre">nonvsam</span></code> entries, <code class="docutils literal notranslate"><span class="pre">members</span></code> is a list of member name strings.</p>
 <div class="line-block">
 <div class="line"><strong>returned</strong>: success</div>
 <div class="line"><strong>type</strong>: list</div>
@@ -438,11 +506,11 @@
 <blockquote>
 <div><div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">[</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="nt">&quot;members&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nt">&quot;COBU&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;MC2CNAM&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">&quot;TINAD&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
-<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="nt">&quot;members&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="s2">&quot;COBU&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">&quot;MC2CNAM&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s2">&quot;TINAD&quot;</span>
+<span class="w">        </span><span class="p">],</span>
 <span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IMS.CICS13.USERLIB&quot;</span><span class="p">,</span>
 <span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;NONVSAM&quot;</span>
 <span class="w">    </span><span class="p">},</span>
@@ -453,6 +521,35 @@
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SAMPLE.VSAM.DATA&quot;</span><span class="p">,</span>
 <span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DATA&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;alias_of&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;USER.REAL.DATASET&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;USER.ALIAS.NAME&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ALIAS&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;alias_of&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;USER.REAL.PDS&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;members&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                    </span><span class="s2">&quot;ALIAS1&quot;</span><span class="p">,</span>
+<span class="w">                    </span><span class="s2">&quot;ALIAS2&quot;</span>
+<span class="w">                </span><span class="p">],</span>
+<span class="w">                </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;MEM1&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">                    </span><span class="s2">&quot;ALIAS3&quot;</span>
+<span class="w">                </span><span class="p">],</span>
+<span class="w">                </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;MEM2&quot;</span>
+<span class="w">            </span><span class="p">},</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="nt">&quot;aliases&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">                </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;MEM3&quot;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">],</span>
+<span class="w">        </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;USER.PDS.ALIAS&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ALIAS&quot;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">]</span>
 </pre></div>
